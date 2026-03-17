@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Airosofts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F6F3;--bg2:#EFEDE8;--surface:#FFFFFF;
+  --border:#E3E1DB;--border2:#D4D1C9;
+  --text:#131210;--text2:#5C5A55;--text3:#9B9890;
+  --red:#D63B1F;--red-bg:rgba(214,59,31,0.07);--red-dim:rgba(214,59,31,0.15);
+  --sans:'Plus Jakarta Sans',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-weight:400;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ── SCROLL PROGRESS BAR ── */
+#scroll-bar{
+  position:fixed;top:0;left:0;z-index:999;
+  height:2px;width:0%;
+  background:var(--red);
+  transition:width .05s linear;
+  box-shadow:0 0 8px rgba(214,59,31,.4);
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;inset:0 0 auto;z-index:200;height:56px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;
+  background:rgba(247,246,243,0.88);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  transition:transform .3s ease,box-shadow .3s ease;
+}
+nav.hide{transform:translateY(-100%)}
+nav.scrolled{box-shadow:0 2px 20px rgba(19,18,16,.06)}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-size:15px;font-weight:600;letter-spacing:-0.02em}
+.nav-mark{display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nav-links{display:flex;gap:28px;list-style:none}
+.nav-links a{text-decoration:none;color:var(--text2);font-size:13.5px;font-weight:400;transition:color .15s}
+.nav-links a:hover{color:var(--text)}
+.nav-actions{display:flex;gap:8px;align-items:center}
+.btn-sm{font-size:13px;font-weight:500;padding:7px 16px;border-radius:7px;text-decoration:none;font-family:var(--sans);cursor:pointer;border:none;transition:all .15s}
+.btn-sm-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+.btn-sm-ghost:hover{background:var(--bg2);color:var(--text)}
+.btn-sm-red{background:var(--red);color:#fff}
+.btn-sm-red:hover{opacity:.88;transform:translateY(-1px)}
+
+/* ── SCROLL ANIMATION BASE STATES ── */
+/* Fade up — default */
+.sa{
+  opacity:0;
+  transform:translateY(28px);
+  transition:opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+}
+/* Fade from left */
+.sa-left{
+  opacity:0;
+  transform:translateX(-32px);
+  transition:opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+}
+/* Fade from right */
+.sa-right{
+  opacity:0;
+  transform:translateX(32px);
+  transition:opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+}
+/* Scale in */
+.sa-scale{
+  opacity:0;
+  transform:scale(.96) translateY(16px);
+  transition:opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1);
+}
+/* Clip reveal — line sweeps in */
+.sa-clip{
+  opacity:0;
+  clip-path:inset(0 100% 0 0);
+  transition:opacity .1s, clip-path .8s cubic-bezier(.22,1,.36,1);
+}
+/* Active state — all variants */
+.sa.on,.sa-left.on,.sa-right.on,.sa-scale.on{opacity:1;transform:none}
+.sa-clip.on{opacity:1;clip-path:inset(0 0% 0 0)}
+
+/* Stagger delays */
+.d0{transition-delay:0s}
+.d1{transition-delay:.08s}
+.d2{transition-delay:.16s}
+.d3{transition-delay:.24s}
+.d4{transition-delay:.32s}
+.d5{transition-delay:.40s}
+.d6{transition-delay:.48s}
+
+/* ── HERO ── */
+.hero{
+  padding:120px 40px 80px;max-width:1280px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;min-height:100vh;
+}
+.hero-left{animation:heroUp .8s cubic-bezier(.22,1,.36,1) both}
+.hero-right{animation:heroUp .8s .15s cubic-bezier(.22,1,.36,1) both;position:relative}
+@keyframes heroUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+.tag{display:inline-flex;align-items:center;gap:7px;background:var(--bg2);border:1px solid var(--border);border-radius:100px;padding:4px 12px 4px 8px;font-family:var(--mono);font-size:11px;color:var(--text2);letter-spacing:.03em;margin-bottom:32px}
+.tag-dot{width:5px;height:5px;border-radius:50%;background:var(--red);animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+h1{font-size:clamp(42px,4.8vw,68px);font-weight:600;line-height:1.05;letter-spacing:-0.04em;color:var(--text);margin-bottom:24px}
+h1 .accent{display:inline-block;background:linear-gradient(135deg,var(--red) 0%,#F06040 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-p{font-size:16px;line-height:1.7;color:var(--text2);max-width:440px;margin-bottom:40px;font-weight:300}
+.hero-btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn-main{display:inline-flex;align-items:center;gap:8px;background:var(--text);color:#fff;padding:12px 22px;border-radius:8px;font-size:14px;font-weight:500;text-decoration:none;transition:all .15s;letter-spacing:-.01em}
+.btn-main:hover{background:#2a2928;transform:translateY(-1px);box-shadow:0 6px 20px rgba(19,18,16,.15)}
+.btn-outline{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border2);background:transparent;color:var(--text2);padding:12px 22px;border-radius:8px;font-size:14px;font-weight:400;text-decoration:none;transition:all .15s}
+.btn-outline:hover{background:var(--bg2);color:var(--text);border-color:var(--text3)}
+.hero-meta{display:flex;gap:32px;margin-top:52px;padding-top:32px;border-top:1px solid var(--border)}
+.hm-n{font-size:26px;font-weight:600;letter-spacing:-.04em;color:var(--text)}
+.hm-n span{color:var(--red)}
+.hm-l{font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:.04em;margin-top:3px;text-transform:uppercase}
+
+/* ── DASHBOARD ── */
+.dash-shell{border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden;box-shadow:0 2px 40px rgba(19,18,16,.06),0 1px 4px rgba(19,18,16,.04)}
+.dash-top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--bg)}
+.dash-dots{display:flex;gap:6px}
+.dd{width:10px;height:10px;border-radius:50%}
+.dd1{background:#FF5F57}.dd2{background:#FEBC2E}.dd3{background:#28C840}
+.dash-title{font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:.04em}
+.dash-status{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11px;color:#22c55e}
+.ds-dot{width:5px;height:5px;border-radius:50%;background:#22c55e;animation:blink 2s ease-in-out infinite}
+
+/* ── TERMINAL ── */
+.terminal{
+  padding:20px 22px;background:#0F0E0C;
+  font-family:var(--mono);font-size:12.5px;line-height:1.85;
+  height:148px;
+  overflow:hidden;
+  display:flex;flex-direction:column;justify-content:flex-end;
+}
+.t-line{display:flex;gap:10px;white-space:pre}
+.t-prompt{color:#4a9eff;flex-shrink:0}
+.t-text{color:#e8e6e0}
+.t-out{color:#6b9e6b}
+.t-err{color:#D63B1F}
+.t-dim{color:#4a4a4a}
+.t-url{color:#6b9e6b;opacity:.7}
+/* The blinking block cursor */
+.t-cursor{
+  display:inline-block;width:7px;height:13px;
+  background:#e8e6e0;vertical-align:text-bottom;
+  margin-left:1px;
+  animation:cblink .85s step-end infinite;
+}
+@keyframes cblink{0%,100%{opacity:1}50%{opacity:0}}
+.dash-metrics{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border)}
+.dm{padding:18px 20px;border-right:1px solid var(--border)}
+.dm:last-child{border-right:none}
+.dm-label{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.dm-val{font-size:22px;font-weight:600;letter-spacing:-.03em;color:var(--text)}
+.dm-delta{font-family:var(--mono);font-size:10px;color:#22c55e;margin-top:2px}
+.dm-delta-r{color:var(--red)}
+.spark{display:flex;align-items:flex-end;gap:2px;height:28px;margin-top:8px}
+.spark-bar{flex:1;border-radius:2px;background:var(--red-dim);transition:background .2s}
+.spark-bar.active{background:var(--red)}
+.deploy-row{border-top:1px solid var(--border);padding:16px 20px}
+.deploy-item{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
+.deploy-item:last-child{border-bottom:none}
+.di-left{display:flex;align-items:center;gap:10px}
+.di-icon{width:28px;height:28px;border-radius:6px;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text2);flex-shrink:0}
+.di-name{font-size:13px;font-weight:500;letter-spacing:-.01em}
+.di-sub{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:1px}
+.di-badge{font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:4px;letter-spacing:.03em}
+.badge-green{background:#dcfce7;color:#16a34a}
+.badge-gray{background:var(--bg2);color:var(--text3)}
+.float-pill{position:absolute;bottom:-20px;left:-24px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px;box-shadow:0 8px 32px rgba(19,18,16,.1);min-width:180px;z-index:10;animation:floatY 4s ease-in-out infinite}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.fp-label{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.fp-val{font-size:22px;font-weight:600;letter-spacing:-.03em}
+.fp-sub{font-size:12px;color:var(--text3);margin-top:3px}
+.fp-bar{height:3px;background:var(--border);border-radius:2px;margin-top:10px;overflow:hidden}
+.fp-bar-fill{height:100%;background:var(--red);border-radius:2px;width:0;animation:fpbar 1.5s 1s ease forwards}
+@keyframes fpbar{to{width:98%}}
+
+/* ── LOGO STRIP ── */
+.logo-strip{border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:0 40px;height:56px;display:flex;align-items:center;gap:48px;overflow:hidden;background:var(--bg2)}
+.ls-label{font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;flex-shrink:0}
+.ls-track{display:flex;gap:48px;animation:ltrack 24s linear infinite;width:max-content}
+@keyframes ltrack{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ls-name{font-size:14px;font-weight:500;color:var(--border2);white-space:nowrap;letter-spacing:-.01em}
+
+/* ── SERVICES ── */
+.services{padding:100px 40px;max-width:1280px;margin:0 auto}
+.section-kicker{font-family:var(--mono);font-size:11px;color:var(--red);letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px}
+h2{font-size:clamp(28px,3.2vw,44px);font-weight:600;letter-spacing:-.035em;line-height:1.1;color:var(--text)}
+.section-row{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:56px}
+.section-desc{font-size:15px;color:var(--text2);line-height:1.65;max-width:380px;font-weight:300;text-align:right}
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.sv{background:var(--surface);padding:36px 32px;position:relative;overflow:hidden;transition:background .2s;cursor:default}
+.sv:hover{background:var(--bg)}
+.sv-num{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:24px}
+.sv-icon{width:38px;height:38px;border-radius:8px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text2);margin-bottom:20px;transition:border-color .2s,color .2s}
+.sv:hover .sv-icon{border-color:var(--red);color:var(--red)}
+.sv-name{font-size:17px;font-weight:600;letter-spacing:-.02em;margin-bottom:10px}
+.sv-desc{font-size:13.5px;color:var(--text2);line-height:1.65;font-weight:300}
+.sv-link{display:inline-flex;align-items:center;gap:5px;margin-top:20px;font-size:12.5px;font-weight:500;color:var(--text3);text-decoration:none;font-family:var(--mono);letter-spacing:.02em;transition:color .15s}
+.sv:hover .sv-link{color:var(--red)}
+.sv-corner{position:absolute;bottom:20px;right:20px;font-family:var(--mono);font-size:9px;color:var(--border2);letter-spacing:.08em;transition:color .2s}
+.sv:hover .sv-corner{color:var(--text3)}
+
+/* Service card scroll reveal — each card slides up from below */
+.sv{
+  opacity:0;
+  transform:translateY(24px);
+  transition:opacity .55s cubic-bezier(.22,1,.36,1),
+             transform .55s cubic-bezier(.22,1,.36,1),
+             background .2s;
+}
+.sv.on{opacity:1;transform:translateY(0)}
+
+/* ── BENTO ── */
+.bento{padding:0 40px 100px;max-width:1280px;margin:0 auto}
+.bento-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.bento-cell{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;padding:32px;transition:box-shadow .2s,opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}
+.bento-cell{opacity:0;transform:translateY(20px) scale(.98)}
+.bento-cell.on{opacity:1;transform:translateY(0) scale(1)}
+.bento-cell:hover{box-shadow:0 4px 20px rgba(19,18,16,.07)}
+.bc-label{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.bc-val{font-size:36px;font-weight:600;letter-spacing:-.04em;color:var(--text)}
+.bc-val span{color:var(--red)}
+.bc-sub{font-size:13px;color:var(--text3);margin-top:6px;font-weight:300}
+.bc1{grid-column:span 4}.bc2{grid-column:span 4}.bc3{grid-column:span 4}
+.bc4{grid-column:span 8;padding:0}.bc5{grid-column:span 4;display:flex;flex-direction:column;justify-content:space-between;background:var(--text)}
+.code-block{font-family:var(--mono);font-size:12px;line-height:1.9;padding:28px;background:#0F0E0C;color:#8b9eb7;height:100%;min-height:220px}
+.ck{color:#c792ea}.cs{color:#c3e88d}.cn{color:#f78c6c}.cp{color:#89ddff}
+.bc5 .bc-label{color:rgba(255,255,255,.4)}.bc5 .bc-val{color:#fff}.bc5 .bc-val span{color:#ff9380}.bc5 .bc-sub{color:rgba(255,255,255,.4)}
+.bc5-cta{display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#fff;padding:11px 20px;border-radius:7px;font-size:13.5px;font-weight:500;text-decoration:none;align-self:flex-start;transition:opacity .15s;margin-top:24px}
+.bc5-cta:hover{opacity:.88}
+.mini-chart{display:flex;align-items:flex-end;gap:3px;height:40px;margin-top:16px}
+.mc-bar{flex:1;border-radius:3px 3px 0 0;background:var(--red-dim);transform-origin:bottom;transform:scaleY(0);transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.mc-bar.hi{background:var(--red)}
+.bento-cell.on .mc-bar{transform:scaleY(1)}
+.ring-wrap{display:flex;align-items:center;gap:16px;margin-top:16px}
+.ring{width:56px;height:56px;flex-shrink:0}
+.ring-big{font-size:22px;font-weight:600;letter-spacing:-.03em}
+.ring-sm{font-size:12px;color:var(--text3)}
+/* ring animates only when bento cell is on */
+.ring-arc{stroke-dasharray:138.2;stroke-dashoffset:138.2;transition:stroke-dashoffset 1.4s cubic-bezier(.22,1,.36,1)}
+.bento-cell.on .ring-arc{stroke-dashoffset:2.8}
+
+/* ── SECTION SPLIT LINE ── */
+.split-line{
+  display:block;height:1px;background:var(--border);
+  transform-origin:left;
+  transform:scaleX(0);
+  transition:transform .9s cubic-bezier(.22,1,.36,1);
+}
+.split-line.on{transform:scaleX(1)}
+
+/* ── CTA ── */
+.cta-strip{margin:0 40px 100px;border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:72px;display:flex;align-items:center;justify-content:space-between;gap:48px}
+.cta-kicker{font-family:var(--mono);font-size:11px;color:var(--red);letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+.cta-h{font-size:clamp(28px,3vw,40px);font-weight:600;letter-spacing:-.035em;line-height:1.1}
+.cta-p{font-size:15px;color:var(--text2);line-height:1.65;max-width:420px;margin-top:12px;font-weight:300}
+.cta-actions{display:flex;gap:10px;flex-shrink:0}
+
+/* ── FOOTER ── */
+footer{border-top:1px solid var(--border);padding:32px 40px;display:flex;align-items:center;justify-content:space-between;background:var(--bg2)}
+.footer-left{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;letter-spacing:-.01em}
+.footer-links{display:flex;gap:24px;list-style:none}
+.footer-links a{font-size:13px;color:var(--text3);text-decoration:none;transition:color .15s}
+.footer-links a:hover{color:var(--text)}
+.footer-copy{font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:.04em}
+
+/* ── COUNTER numbers ── */
+.count-num{display:inline}
+</style>
+</head>
+<body>
+
+<!-- Scroll progress bar -->
+<div id="scroll-bar"></div>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <a class="nav-logo" href="#">
+    <div class="nav-mark">
+      <svg width="28" height="28" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="78" height="78" rx="17" stroke="#D63B1F" stroke-width="2.5"/>
+        <path d="M22 58L40 22L58 58" stroke="#D63B1F" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 45H51" stroke="#D63B1F" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="57" cy="21" r="5" fill="#D63B1F"/>
+      </svg>
+    </div>
+    airosofts
+  </a>
+  <ul class="nav-links">
+    <li><a href="#">Home</a></li>
+    <li><a href="#">Softwares</a></li>
+    <li><a href="#">Services</a></li>
+    <li><a href="#">Pricing</a></li>
+    <li><a href="#">Careers</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="#" class="btn-sm btn-sm-ghost">Login</a>
+    <a href="#" class="btn-sm btn-sm-red">Get Started →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section style="padding-top:56px">
+<div class="hero">
+  <div class="hero-left">
+    <div class="tag"><div class="tag-dot"></div>v3.0 now live — see what's new</div>
+    <h1>Web services<br>built to <span class="accent">scale</span><br>with you</h1>
+    <p class="hero-p">From design to deployment and beyond — Airosofts gives your business the technical edge to move faster, convert better, and grow without limits.</p>
+    <div class="hero-btns">
+      <a href="#" class="btn-main">Start for free <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a href="#" class="btn-outline">View docs <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="hero-meta">
+      <div class="hm-item">
+        <div class="hm-n"><span class="count-num" data-target="500" data-suffix="+">500</span><span>+</span></div>
+        <div class="hm-l">Clients</div>
+      </div>
+      <div class="hm-item">
+        <div class="hm-n"><span class="count-num" data-target="99.9" data-suffix="%" data-decimal="1">99.9</span><span>%</span></div>
+        <div class="hm-l">Uptime</div>
+      </div>
+      <div class="hm-item">
+        <div class="hm-n"><span class="count-num" data-target="3.2" data-suffix="wk" data-decimal="1">3.2</span><span>wk</span></div>
+        <div class="hm-l">Avg. Launch</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="dash-shell">
+      <div class="dash-top">
+        <div class="dash-dots"><div class="dd dd1"></div><div class="dd dd2"></div><div class="dd dd3"></div></div>
+        <div class="dash-title">airosofts — deploy dashboard</div>
+        <div class="dash-status"><div class="ds-dot"></div>All systems normal</div>
+      </div>
+      <div class="terminal" id="term"></div>
+      <div class="dash-metrics">
+        <div class="dm">
+          <div class="dm-label">Req / sec</div>
+          <div class="dm-val">12,440</div>
+          <div class="dm-delta">↑ 18% vs last week</div>
+          <div class="spark">
+            <div class="spark-bar" style="height:40%"></div><div class="spark-bar" style="height:55%"></div>
+            <div class="spark-bar" style="height:48%"></div><div class="spark-bar" style="height:70%"></div>
+            <div class="spark-bar" style="height:62%"></div><div class="spark-bar" style="height:85%"></div>
+            <div class="spark-bar active" style="height:100%"></div>
+          </div>
+        </div>
+        <div class="dm">
+          <div class="dm-label">P95 Latency</div>
+          <div class="dm-val">38ms</div>
+          <div class="dm-delta">↓ 12% improved</div>
+          <div class="spark">
+            <div class="spark-bar" style="height:80%"></div><div class="spark-bar" style="height:65%"></div>
+            <div class="spark-bar" style="height:72%"></div><div class="spark-bar" style="height:55%"></div>
+            <div class="spark-bar" style="height:48%"></div><div class="spark-bar" style="height:42%"></div>
+            <div class="spark-bar active" style="height:35%"></div>
+          </div>
+        </div>
+        <div class="dm">
+          <div class="dm-label">Error Rate</div>
+          <div class="dm-val">0.01%</div>
+          <div class="dm-delta dm-delta-r">↓ near zero</div>
+          <div class="spark">
+            <div class="spark-bar" style="height:15%"></div><div class="spark-bar" style="height:10%"></div>
+            <div class="spark-bar" style="height:8%"></div><div class="spark-bar" style="height:12%"></div>
+            <div class="spark-bar" style="height:5%"></div><div class="spark-bar" style="height:3%"></div>
+            <div class="spark-bar active" style="height:2%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="deploy-row">
+        <div class="deploy-item">
+          <div class="di-left">
+            <div class="di-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <div><div class="di-name">homepage-v4</div><div class="di-sub">2 min ago · main</div></div>
+          </div>
+          <div class="di-badge badge-green">● Live</div>
+        </div>
+        <div class="deploy-item">
+          <div class="di-left">
+            <div class="di-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+            <div><div class="di-name">api-gateway-v2</div><div class="di-sub">14 min ago · release</div></div>
+          </div>
+          <div class="di-badge badge-green">● Live</div>
+        </div>
+        <div class="deploy-item">
+          <div class="di-left">
+            <div class="di-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+            <div><div class="di-name">checkout-redesign</div><div class="di-sub">1 hr ago · staging</div></div>
+          </div>
+          <div class="di-badge badge-gray">○ Preview</div>
+        </div>
+      </div>
+    </div>
+    <div class="float-pill">
+      <div class="fp-label">Avg. Satisfaction</div>
+      <div class="fp-val">98%</div>
+      <div class="fp-sub">500+ active clients</div>
+      <div class="fp-bar"><div class="fp-bar-fill"></div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- LOGO STRIP -->
+<div class="logo-strip sa" data-sa>
+  <div class="ls-label">Trusted by</div>
+  <div class="ls-track">
+    <span class="ls-name">Meridian Group</span><span class="ls-name">Vantage Corp</span>
+    <span class="ls-name">Nexon Labs</span><span class="ls-name">Arcadia Health</span>
+    <span class="ls-name">Stratum Digital</span><span class="ls-name">Orion Finance</span>
+    <span class="ls-name">Halcyon Media</span><span class="ls-name">Crestline Partners</span>
+    <span class="ls-name">Meridian Group</span><span class="ls-name">Vantage Corp</span>
+    <span class="ls-name">Nexon Labs</span><span class="ls-name">Arcadia Health</span>
+    <span class="ls-name">Stratum Digital</span><span class="ls-name">Orion Finance</span>
+    <span class="ls-name">Halcyon Media</span><span class="ls-name">Crestline Partners</span>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="services">
+  <div class="section-row">
+    <div class="sa-left" data-sa>
+      <div class="section-kicker">// services</div>
+      <h2>Everything you need.<br>Nothing you don't.</h2>
+    </div>
+    <p class="section-desc sa-right" data-sa>A full-stack partner for your digital operations — design, engineering, infrastructure, and growth under one roof.</p>
+  </div>
+
+  <span class="split-line" data-sa></span>
+
+  <div class="services-grid" style="margin-top:1px">
+    <div class="sv" data-sv style="transition-delay:.05s">
+      <div class="sv-num">// 01</div>
+      <div class="sv-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+      <div class="sv-name">Web Design & UI</div>
+      <div class="sv-desc">Interfaces that convert. We blend product thinking with visual craft to make every screen work hard.</div>
+      <a href="#" class="sv-link">Explore →</a>
+      <div class="sv-corner">DESIGN</div>
+    </div>
+    <div class="sv" data-sv style="transition-delay:.12s">
+      <div class="sv-num">// 02</div>
+      <div class="sv-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+      <div class="sv-name">Engineering</div>
+      <div class="sv-desc">Scalable, tested, fast. From MVPs to enterprise-grade systems — we ship code built to last.</div>
+      <a href="#" class="sv-link">Explore →</a>
+      <div class="sv-corner">DEV</div>
+    </div>
+    <div class="sv" data-sv style="transition-delay:.19s">
+      <div class="sv-num">// 03</div>
+      <div class="sv-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg></div>
+      <div class="sv-name">Cloud Infrastructure</div>
+      <div class="sv-desc">Resilient, scalable architecture. 99.9% uptime, zero-downtime deploys, auto-failover built in.</div>
+      <a href="#" class="sv-link">Explore →</a>
+      <div class="sv-corner">INFRA</div>
+    </div>
+    <div class="sv" data-sv style="transition-delay:.26s">
+      <div class="sv-num">// 04</div>
+      <div class="sv-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      <div class="sv-name">SEO & Growth</div>
+      <div class="sv-desc">Compound growth through technical SEO, CRO, and data-led optimization. Rank higher, convert better.</div>
+      <a href="#" class="sv-link">Explore →</a>
+      <div class="sv-corner">GROWTH</div>
+    </div>
+    <div class="sv" data-sv style="transition-delay:.33s">
+      <div class="sv-num">// 05</div>
+      <div class="sv-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+      <div class="sv-name">Security & Compliance</div>
+      <div class="sv-desc">Enterprise-grade protection at every layer. GDPR-ready, pen-tested, and built for peace of mind.</div>
+      <a href="#" class="sv-link">Explore →</a>
+      <div class="sv-corner">SEC</div>
+    </div>
+    <div class="sv" data-sv style="transition-delay:.40s">
+      <div class="sv-num">// 06</div>
+      <div class="sv-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div>
+      <div class="sv-name">Custom Software</div>
+      <div class="sv-desc">Bespoke tools built for how your business actually runs. No bloat, no template — pure fit.</div>
+      <a href="#" class="sv-link">Explore →</a>
+      <div class="sv-corner">BUILD</div>
+    </div>
+  </div>
+</section>
+
+<!-- BENTO -->
+<section class="bento">
+  <div class="bento-grid">
+    <div class="bento-cell bc1" data-bento style="transition-delay:.0s">
+      <div class="bc-label">Platform Uptime</div>
+      <div class="bc-val" data-count="99.9" data-suffix="%" data-decimal="1">99.9<span>%</span></div>
+      <div class="bc-sub">Across all client environments</div>
+      <svg width="100%" height="40" viewBox="0 0 200 40" style="margin-top:16px">
+        <polyline points="0,35 25,30 50,28 75,20 100,18 125,14 150,10 175,8 200,5" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>
+        <polyline points="0,35 25,30 50,28 75,20 100,18 125,14 150,10 175,8 200,5" fill="none" stroke="var(--red)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3" opacity=".25"/>
+      </svg>
+    </div>
+    <div class="bento-cell bc2" data-bento style="transition-delay:.08s">
+      <div class="bc-label">Clients Served</div>
+      <div class="bc-val" data-count="500" data-suffix="+">500<span>+</span></div>
+      <div class="bc-sub">40 countries, all verticals</div>
+      <div class="mini-chart">
+        <div class="mc-bar" style="height:35%;transition-delay:.1s"></div>
+        <div class="mc-bar" style="height:50%;transition-delay:.18s"></div>
+        <div class="mc-bar" style="height:42%;transition-delay:.22s"></div>
+        <div class="mc-bar" style="height:65%;transition-delay:.28s"></div>
+        <div class="mc-bar" style="height:58%;transition-delay:.34s"></div>
+        <div class="mc-bar" style="height:80%;transition-delay:.40s"></div>
+        <div class="mc-bar hi" style="height:100%;transition-delay:.46s"></div>
+      </div>
+    </div>
+    <div class="bento-cell bc3" data-bento style="transition-delay:.16s">
+      <div class="bc-label">Client Satisfaction</div>
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 56 56">
+          <circle cx="28" cy="28" r="22" fill="none" stroke="var(--border)" stroke-width="5"/>
+          <circle class="ring-arc" cx="28" cy="28" r="22" fill="none" stroke="var(--red)" stroke-width="5"
+            stroke-linecap="round" transform="rotate(-90 28 28)"/>
+        </svg>
+        <div class="ring-text-wrap">
+          <div class="ring-big" data-count="98" data-suffix="%">98<span style="font-size:16px;color:var(--red)">%</span></div>
+          <div class="ring-sm">avg. satisfaction score</div>
+        </div>
+      </div>
+    </div>
+    <div class="bento-cell bc4" data-bento style="transition-delay:.06s">
+      <div class="code-block">
+<span style="color:#546e7a;font-style:italic">// airosofts — deploy in seconds</span>
+<br>
+<span class="ck">import</span> <span style="color:#e8e6e0">{ deploy }</span> <span class="ck">from</span> <span class="cs">'@airosofts/sdk'</span>
+<br><br>
+<span class="ck">const</span> <span style="color:#82aaff">app</span> <span style="color:#89ddff">=</span> <span class="ck">await</span> <span style="color:#82aaff">deploy</span><span style="color:#89ddff">({</span>
+<br>
+&nbsp;&nbsp;<span style="color:#e8e6e0">project:</span> <span class="cs">'my-app'</span><span style="color:#89ddff">,</span>
+<br>
+&nbsp;&nbsp;<span style="color:#e8e6e0">env:</span> <span class="cs">'production'</span><span style="color:#89ddff">,</span>
+<br>
+&nbsp;&nbsp;<span style="color:#e8e6e0">region:</span> <span class="cs">'global'</span><span style="color:#89ddff">,</span>
+<br>
+&nbsp;&nbsp;<span style="color:#e8e6e0">optimize:</span> <span class="cn">true</span>
+<br>
+<span style="color:#89ddff">})</span>
+<br><br>
+<span style="color:#546e7a;font-style:italic">// → Deployed in 2.3s ✓</span>
+      </div>
+    </div>
+    <div class="bento-cell bc5" data-bento style="transition-delay:.14s">
+      <div>
+        <div class="bc-label">Ready to ship?</div>
+        <div class="bc-val" style="font-size:28px;line-height:1.2">Start building<br>today.</div>
+        <div class="bc-sub" style="margin-top:8px">No setup fees. Cancel anytime.<br>Dedicated support from day one.</div>
+      </div>
+      <a href="#" class="bc5-cta">Get Started →</a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA STRIP -->
+<div class="cta-strip">
+  <div class="sa-left" data-sa>
+    <div class="cta-kicker">// get started</div>
+    <div class="cta-h">Your digital edge<br>starts here.</div>
+    <p class="cta-p">Join 500+ businesses trusting Airosofts to design, build, and scale their web presence — faster than they thought possible.</p>
+  </div>
+  <div class="cta-actions sa-right" data-sa>
+    <a href="#" class="btn-main">Start a project <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a href="#" class="btn-outline">Talk to sales</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">
+    <svg width="28" height="28" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="1" y="1" width="78" height="78" rx="17" stroke="#D63B1F" stroke-width="2.5"/>
+      <path d="M22 58L40 22L58 58" stroke="#D63B1F" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M29 45H51" stroke="#D63B1F" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="57" cy="21" r="5" fill="#D63B1F"/>
+    </svg>
+    airosofts
+  </div>
+  <ul class="footer-links">
+    <li><a href="#">Softwares</a></li><li><a href="#">Services</a></li>
+    <li><a href="#">Pricing</a></li><li><a href="#">Careers</a></li>
+    <li><a href="#">Contact</a></li><li><a href="#">Privacy</a></li>
+  </ul>
+  <div class="footer-copy">© 2025 AIROSOFTS</div>
+</footer>
+
+<script>
+(function(){
+
+/* ── SCROLL PROGRESS BAR ── */
+const bar = document.getElementById('scroll-bar');
+function updateBar(){
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  bar.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+}
+
+/* ── HIDE / SHOW NAV ON SCROLL ── */
+const nav = document.getElementById('main-nav');
+let lastY = 0, ticking = false;
+function updateNav(){
+  const y = window.scrollY;
+  if(y > 80) nav.classList.add('scrolled'); else nav.classList.remove('scrolled');
+  if(y > lastY && y > 120) nav.classList.add('hide');
+  else nav.classList.remove('hide');
+  lastY = y;
+  ticking = false;
+}
+
+window.addEventListener('scroll', () => {
+  updateBar();
+  if(!ticking){ requestAnimationFrame(updateNav); ticking = true; }
+}, {passive:true});
+
+/* ── INTERSECTION OBSERVER ENGINE ── */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting){
+      e.target.classList.add('on');
+      io.unobserve(e.target);
+    }
+  });
+}, {threshold: 0.12, rootMargin:'0px 0px -40px 0px'});
+
+// Generic scroll-animate elements
+document.querySelectorAll('[data-sa]').forEach(el => io.observe(el));
+
+// Service cards — triggered when grid enters view, then stagger by css delay
+const svObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting){
+      document.querySelectorAll('[data-sv]').forEach(sv => sv.classList.add('on'));
+      svObs.disconnect();
+    }
+  });
+}, {threshold: 0.08});
+const grid = document.querySelector('.services-grid');
+if(grid) svObs.observe(grid);
+
+// Bento cells
+const bentoObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting){
+      document.querySelectorAll('[data-bento]').forEach(c => c.classList.add('on'));
+      bentoObs.disconnect();
+    }
+  });
+}, {threshold: 0.06});
+const bentoGrid = document.querySelector('.bento-grid');
+if(bentoGrid) bentoObs.observe(bentoGrid);
+
+// Split lines (horizontal rule wipe)
+document.querySelectorAll('.split-line').forEach(el => io.observe(el));
+
+// CTA section children
+document.querySelectorAll('.cta-strip [data-sa]').forEach(el => io.observe(el));
+
+/* ── COUNTING NUMBERS ── */
+function animateCount(el, target, decimals, duration){
+  const start = performance.now();
+  const from = 0;
+  function step(now){
+    const p = Math.min((now - start) / duration, 1);
+    // Ease out cubic
+    const ease = 1 - Math.pow(1 - p, 3);
+    const val = from + (target - from) * ease;
+    el.childNodes[0].textContent = decimals > 0 ? val.toFixed(decimals) : Math.round(val).toLocaleString();
+    if(p < 1) requestAnimationFrame(step);
+    else el.childNodes[0].textContent = decimals > 0 ? target.toFixed(decimals) : target.toLocaleString();
+  }
+  requestAnimationFrame(step);
+}
+
+// Bento counts fire when bento becomes visible
+const countObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(!e.isIntersecting) return;
+    const el = e.target;
+    const target = parseFloat(el.dataset.count);
+    const decimals = parseInt(el.dataset.decimal || '0');
+    animateCount(el, target, decimals, 1200);
+    countObs.unobserve(el);
+  });
+}, {threshold: 0.5});
+document.querySelectorAll('[data-count]').forEach(el => countObs.observe(el));
+
+/* ── LIVE TERMINAL TYPING ENGINE ── */
+(function(){
+
+  const term = document.getElementById('term');
+  if(!term) return;
+
+  // Script definition — each entry is one "event" in sequence
+  // type: 'type'   — user types a command character by character
+  // type: 'output' — an output line appears instantly (after a small pause)
+  // type: 'pause'  — just wait
+  // type: 'clear'  — wipe terminal and restart loop
+  const SCRIPT = [
+    // ── git push ──────────────────────────────────
+    { type:'pause', ms:600 },
+    { type:'type',  prompt:'$', text:'git push origin main' },
+    { type:'pause', ms:200 },
+    { type:'output', icon:'◆', text:'Enumerating objects: 24, done.',       cls:'t-dim', delay:180 },
+    { type:'output', icon:'◆', text:'Counting objects: 100% (24/24)',        cls:'t-dim', delay:160 },
+    { type:'output', icon:'◆', text:'Delta compression: 8 objects',          cls:'t-dim', delay:140 },
+    { type:'output', icon:'→', text:'main → origin/main  [ci triggered]',   cls:'t-err', delay:300 },
+    { type:'pause', ms:500 },
+
+    // ── CI pipeline ───────────────────────────────
+    { type:'type',  prompt:'$', text:'as ci watch --branch main' },
+    { type:'pause', ms:220 },
+    { type:'output', icon:'◆', text:'[1/5] lint         ✓  1.2s',           cls:'t-out', delay:400 },
+    { type:'output', icon:'◆', text:'[2/5] typecheck    ✓  2.8s',           cls:'t-out', delay:600 },
+    { type:'output', icon:'◆', text:'[3/5] unit tests   ✓  148 passed',     cls:'t-out', delay:900 },
+    { type:'output', icon:'◆', text:'[4/5] e2e tests    ✓  32 passed',      cls:'t-out', delay:700 },
+    { type:'output', icon:'◆', text:'[5/5] build        ✓  14.3s',          cls:'t-out', delay:800 },
+    { type:'output', icon:'→', text:'Pipeline passed  · artifact ready',    cls:'t-err', delay:260 },
+    { type:'pause', ms:500 },
+
+    // ── Docker build & push ───────────────────────
+    { type:'type',  prompt:'$', text:'as deploy --env prod --strategy rolling' },
+    { type:'pause', ms:240 },
+    { type:'output', icon:'◆', text:'Building image  airosofts/app:v2.4.1', cls:'t-dim', delay:300 },
+    { type:'output', icon:'◆', text:'Layer cache  hit 11/13  (94%)',         cls:'t-dim', delay:500 },
+    { type:'output', icon:'◆', text:'Pushed  → registry.airosofts.io',      cls:'t-dim', delay:400 },
+
+    // ── Rolling rollout ───────────────────────────
+    { type:'output', icon:'◆', text:'Rolling out  · 0/3 replicas updated',  cls:'t-dim', delay:340 },
+    { type:'output', icon:'◆', text:'Rolling out  · 1/3 replicas updated',  cls:'t-dim', delay:900 },
+    { type:'output', icon:'◆', text:'Rolling out  · 2/3 replicas updated',  cls:'t-dim', delay:900 },
+    { type:'output', icon:'◆', text:'Rolling out  · 3/3 replicas updated',  cls:'t-dim', delay:900 },
+
+    // ── Health checks ─────────────────────────────
+    { type:'output', icon:'◆', text:'Health check  GET /health  →  200 OK', cls:'t-out', delay:400 },
+    { type:'output', icon:'◆', text:'Latency p95   38ms  ↓ vs 42ms prev',  cls:'t-out', delay:300 },
+    { type:'output', icon:'◆', text:'Error rate    0.01%  ✓ within SLA',   cls:'t-out', delay:280 },
+    { type:'output', icon:'→', text:'v2.4.1 live on production  ✓',         cls:'t-err', delay:260 },
+    { type:'pause', ms:1400 },
+
+    { type:'clear' },
+  ];
+
+  // Realistic keystroke timing — base speed with natural variance
+  function keystrokeDelay(char) {
+    // Space = slight micro-pause
+    if(char === ' ') return 55 + Math.random() * 40;
+    // Punctuation/special chars — slightly slower (reaching for shift/key)
+    if('-.@/_#'.includes(char)) return 80 + Math.random() * 60;
+    // Digits
+    if('0123456789'.includes(char)) return 70 + Math.random() * 50;
+    // Regular alpha — fast typist with natural variance
+    return 42 + Math.random() * 48;
+  }
+
+  // Occasional "thinking pause" mid-word — simulates human hesitation
+  function maybeThinkPause(i, text) {
+    // Small chance after every ~6th char
+    if(i > 0 && i % 7 === 0 && Math.random() < 0.18) return 120 + Math.random() * 180;
+    return 0;
+  }
+
+  let currentLine = null;  // the active DOM row
+  let cursorEl = null;     // the blinking cursor span
+  let loopTimer = null;
+
+  function createPromptLine(promptChar, promptCls) {
+    const row = document.createElement('div');
+    row.className = 't-line';
+    const p = document.createElement('span');
+    p.className = promptCls || 't-prompt';
+    p.textContent = promptChar;
+    const textNode = document.createElement('span');
+    textNode.className = 't-text';
+    cursorEl = document.createElement('span');
+    cursorEl.className = 't-cursor';
+    row.appendChild(p);
+    row.appendChild(textNode);
+    row.appendChild(cursorEl);
+    term.appendChild(row);
+    return { row, textNode };
+  }
+
+  function appendOutputLine(icon, text, cls, callback, delay) {
+    setTimeout(() => {
+      const row = document.createElement('div');
+      row.className = 't-line';
+      const i = document.createElement('span');
+      i.className = icon === '→' ? 't-err' : icon === '✓' ? 't-out' : 't-dim';
+      i.textContent = icon;
+      const t = document.createElement('span');
+      t.className = cls;
+      t.textContent = text;
+      row.appendChild(i);
+      row.appendChild(t);
+      term.appendChild(row);
+      scrollBottom();
+      if(callback) callback();
+    }, delay || 0);
+  }
+
+  function scrollBottom() {
+    // Remove lines from the top until content fits inside the fixed height
+    // Keep trimming while the inner content overflows the container
+    while(term.scrollHeight > term.clientHeight && term.firstChild){
+      term.removeChild(term.firstChild);
+    }
+  }
+
+  // Type out a command letter by letter, then call done()
+  function typeCommand(promptChar, text, cls, done) {
+    const { row, textNode } = createPromptLine(promptChar, 't-prompt');
+    scrollBottom();
+    let i = 0;
+    function next() {
+      if(i >= text.length) {
+        // Finished typing — move cursor to end, remove blinking, press enter
+        setTimeout(() => {
+          // Remove cursor after "enter"
+          if(cursorEl && cursorEl.parentNode) cursorEl.parentNode.removeChild(cursorEl);
+          cursorEl = null;
+          done();
+        }, 220);
+        return;
+      }
+      const char = text[i];
+      textNode.textContent += char;
+      scrollBottom();
+      i++;
+      const think = maybeThinkPause(i, text);
+      const delay = keystrokeDelay(char) + think;
+      loopTimer = setTimeout(next, delay);
+    }
+    // Small "hand-on-keyboard" pause before first keystroke
+    loopTimer = setTimeout(next, 180 + Math.random() * 120);
+  }
+
+  // Reposition blinking cursor after typing, before output lines appear
+  function showIdleCursor() {
+    if(cursorEl) return; // already shown
+    const row = document.createElement('div');
+    row.className = 't-line';
+    const p = document.createElement('span');
+    p.className = 't-prompt';
+    p.textContent = '$';
+    cursorEl = document.createElement('span');
+    cursorEl.className = 't-cursor';
+    row.appendChild(p);
+    row.appendChild(cursorEl);
+    term.appendChild(row);
+    scrollBottom();
+  }
+
+  function removeIdleCursor() {
+    if(cursorEl && cursorEl.parentNode) {
+      // remove whole idle line
+      const line = cursorEl.closest('.t-line');
+      if(line && line.parentNode) line.parentNode.removeChild(line);
+      cursorEl = null;
+    }
+  }
+
+  // Run one script step, call done() when complete
+  function runStep(step, done) {
+    switch(step.type) {
+
+      case 'type':
+        typeCommand(step.prompt || '$', step.text, step.cls, done);
+        break;
+
+      case 'output':
+        appendOutputLine(step.icon, step.text, step.cls, done, step.delay || 0);
+        break;
+
+      case 'pause':
+        showIdleCursor();
+        loopTimer = setTimeout(() => {
+          removeIdleCursor();
+          done();
+        }, step.ms || 500);
+        break;
+
+      case 'clear':
+        loopTimer = setTimeout(() => {
+          term.innerHTML = '';
+          cursorEl = null;
+          done();
+        }, step.ms || 600);
+        break;
+
+      default:
+        done();
+    }
+  }
+
+  // Walk through script sequentially, then loop
+  function runScript(script) {
+    let idx = 0;
+    function next() {
+      if(idx >= script.length){ idx = 0; }
+      runStep(script[idx++], next);
+    }
+    next();
+  }
+
+  runScript(SCRIPT);
+
+})();
+
+})();
+</script>
+</body>
+</html>
